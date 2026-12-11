@@ -5,7 +5,7 @@ export const announcementConfig: AnnouncementConfig = {
 	title: "",
 
 	// 公告内容
-	content: "欢迎来到我的博客！这是一则示例公告。",
+	content: "欢迎来到我的博客! 这里是 Tachibana Kanade 的个人空间，记录我的学习、生活和兴趣爱好。",
 
 	// 是否允许用户关闭公告
 	closable: true,
