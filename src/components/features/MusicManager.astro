@@ -273,36 +273,54 @@ const managerConfigStr = JSON.stringify({
         var m = config.meting;
         var apis = [m.api].concat(m.fallbackApis || []);
 
-        for (var i = 0; i < apis.length; i++) {
-            var baseApi = apis[i];
-            if (!baseApi) continue;
-            try {
-                var fetchUrl = baseApi
-                    .replace(':server', m.server)
-                    .replace(':type', m.type)
-                    .replace(':id', m.id)
-                    .replace(':r', Math.random());
-                if (m.auth) fetchUrl += '&auth=' + m.auth;
-
-                var res = await fetch(fetchUrl);
+        function fetchFromApi(baseApi, id) {
+            var fetchUrl = baseApi
+                .replace(':server', m.server)
+                .replace(':type', m.type)
+                .replace(':id', id)
+                .replace(':r', Math.random());
+            if (m.auth) fetchUrl += '&auth=' + m.auth;
+            return fetch(fetchUrl).then(function (res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
-                var data = await res.json();
+                return res.json().then(function (data) {
+                    if (Array.isArray(data) && data.length > 0) {
+                        return data.map(function (item) {
+                            return {
+                                name: item.title || item.name || 'Unknown',
+                                artist: item.author || item.artist || 'Unknown',
+                                url: item.url,
+                                pic: item.pic || item.cover || '',
+                                lrc: item.lrc
+                            };
+                        });
+                    }
+                    throw new Error('Empty meting result');
+                });
+            });
+        }
 
-                if (Array.isArray(data) && data.length > 0) {
-                    state.playlist = data.map(function (item) {
-                        return {
-                            name: item.title || item.name || 'Unknown',
-                            artist: item.author || item.artist || 'Unknown',
-                            url: item.url,
-                            pic: item.pic || item.cover || '',
-                            lrc: item.lrc
-                        };
-                    });
-                    return;
+        // id 为数组时逐个请求再合并（多首单曲）；否则按单个 ID/关键词请求
+        var ids = Array.isArray(m.id) ? m.id : [m.id];
+        var tracks = [];
+
+        for (var j = 0; j < ids.length; j++) {
+            var song = null;
+            for (var i = 0; i < apis.length; i++) {
+                var baseApi = apis[i];
+                if (!baseApi) continue;
+                try {
+                    song = await fetchFromApi(baseApi, ids[j]);
+                    break;
+                } catch (e) {
+                    console.warn('Meting API failed for ' + baseApi, e);
                 }
-            } catch (e) {
-                console.warn('Meting API failed for ' + baseApi, e);
             }
+            if (song) tracks = tracks.concat(song);
+        }
+
+        if (tracks.length > 0) {
+            state.playlist = tracks;
+            return;
         }
         throw new Error('All Meting APIs failed');
     }

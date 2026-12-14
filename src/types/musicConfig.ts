@@ -33,7 +33,8 @@ export type MusicPlayerConfig = {
 		type?: "song" | "playlist" | "album" | "search" | "artist";
 
 		// 歌单/专辑/单曲 ID 或搜索关键词
-		id?: string;
+		// 支持字符串（单个 ID/关键词），或字符串数组（多首单曲，逐个请求后合并为播放列表，type 需为 "song"）
+		id?: string | string[];
 
 		// 认证 token（可选）
 		auth?: string;
