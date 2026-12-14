@@ -33,8 +33,8 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 		// 类型：song=单曲, playlist=歌单, album=专辑, search=搜索, artist=艺术家
 		type: "song",
 		// 单曲 ID 列表（数组时逐个请求后合并为播放列表）
-		// 鳥の詩 / emotional flutter / ヨスガノソラ メインテーマ -遠い空へ- / てらてら / 私は雨 / and I'm home
-		id: ["761594", "4958615", "477913", "2057797339", "2151935380", "28138667"],
+		// emotional flutter / 鳥の詩 / てらてら / 限りなく灰色へ / ラグトレイン / ワールドイズマイン
+		id: ["4958615", "761594", "2642218418", "1913268598", "1492827692", "22677570"],
 		// 认证 token（可选）
 		auth: "",
 		// 备用 API 配置（当主 API 失败时使用）
